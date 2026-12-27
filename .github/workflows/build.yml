@@ -1,0 +1,25 @@
+name: Build MeituanGlass
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/roothide/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+      - name: Build dylib
+        run: |
+          export THEOS=$HOME/theos
+          make
+          find .theos -name "*.dylib" -exec ls -lh {} \;
+          mkdir -p artifacts
+          cp .theos/obj/debug/arm64e/MeituanGlass.dylib artifacts/ 2>/dev/null || cp $(find .theos -name "MeituanGlass.dylib" | head -1) artifacts/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeituanGlass
+          path: artifacts/
